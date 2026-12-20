@@ -300,7 +300,6 @@ export default function LyricsLibrary() {
                     >
                       <SongCover
                         title={item.title}
-                        artist={item.artist}
                       />
                     </Link>
                     <button

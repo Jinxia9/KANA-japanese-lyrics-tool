@@ -1,6 +1,5 @@
 type SongCoverProps = {
   title: string | null;
-  artist: string | null;
   favorite?: boolean;
 };
 
@@ -21,7 +20,6 @@ function colorIndex(value: string): number {
 
 export default function SongCover({
   title,
-  artist,
   favorite = false,
 }: SongCoverProps) {
   const displayTitle = title || "未命名歌曲";
@@ -41,11 +39,8 @@ export default function SongCover({
         className="absolute left-3 top-3 h-1.5 w-8 rounded-full sm:left-4 sm:top-4 sm:h-2 sm:w-10"
         style={{ backgroundColor: scheme.accent }}
       />
-      <span className="font-japanese absolute -bottom-4 right-3 text-[4.75rem] leading-none opacity-95 sm:-bottom-6 sm:right-4 sm:text-[6.75rem] xl:-bottom-8 xl:text-[7.5rem]">
+      <span className="font-japanese absolute bottom-3 right-3 text-[3.9rem] leading-none opacity-95 sm:bottom-4 sm:right-4 sm:text-[5.25rem] xl:text-[6rem]">
         {glyph}
-      </span>
-      <span className="absolute bottom-3 left-3 max-w-[72%] truncate text-[10px] font-medium tracking-[0.08em] sm:bottom-4 sm:left-4 sm:text-xs">
-        {artist || "未知歌手"}
       </span>
       {favorite && (
         <svg

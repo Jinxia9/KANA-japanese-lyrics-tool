@@ -26,7 +26,7 @@ export default function RomajiLine({
             }
           : undefined
       }
-      className={`font-romaji flex min-w-0 flex-1 items-start gap-2 break-words text-muted [overflow-wrap:anywhere] ${textClass}`}
+      className={`font-romaji flex min-w-0 flex-1 items-start gap-2 break-words text-[#505050] [overflow-wrap:anywhere] ${textClass}`}
       aria-label={`罗马音：${romaji || "暂无"}`}
     >
       {showMarker && (

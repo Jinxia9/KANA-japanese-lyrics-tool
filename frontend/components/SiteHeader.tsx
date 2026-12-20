@@ -1,7 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import HeaderVisibilityToggles from "@/components/HeaderVisibilityToggles";
 import WorkbenchSettings from "@/components/WorkbenchSettings";
@@ -36,11 +37,7 @@ function LibraryIcon() {
   );
 }
 
-export default function SiteHeader() {
-  const pathname = usePathname();
-  const normalizedPath = (pathname || "/").replace(/\/+$/, "") || "/";
-  const isLibrary = normalizedPath === "/library";
-
+function SiteHeaderBar({ isLibrary }: { isLibrary: boolean }) {
   return (
     <header className="sticky top-0 z-40 h-[calc(3.5rem+env(safe-area-inset-top))] border-b border-line bg-canvas pt-[env(safe-area-inset-top)]">
       <div className="app-gutter mx-auto flex h-14 max-w-[1500px] items-center gap-2 sm:gap-3">
@@ -99,6 +96,25 @@ export default function SiteHeader() {
         </div>
       </div>
     </header>
+  );
+}
+
+function SiteHeaderWithPath() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const normalizedPath = (pathname || "/").replace(/\/+$/, "") || "/";
+  const isLibrary =
+    normalizedPath === "/library" ||
+    (normalizedPath === "/" && Boolean(searchParams.get("open")));
+
+  return <SiteHeaderBar isLibrary={isLibrary} />;
+}
+
+export default function SiteHeader() {
+  return (
+    <Suspense fallback={<SiteHeaderBar isLibrary={false} />}>
+      <SiteHeaderWithPath />
+    </Suspense>
   );
 }
 

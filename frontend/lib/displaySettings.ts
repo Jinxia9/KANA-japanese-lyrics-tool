@@ -10,9 +10,9 @@ export type DisplaySettings = {
 
 export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   lyricSize: 25,
-  romajiSize: 13,
+  romajiSize: 15,
   rowGap: 20,
-  romajiGap: -8,
+  romajiGap: 3,
   translationGap: 4,
   showRomaji: true,
   showTranslation: true,

@@ -47,7 +47,7 @@ export default function LyricsInput({
   return (
     <section
       aria-labelledby="input-heading"
-      className="min-w-0 rounded-xl border border-line bg-canvas p-4 sm:p-5"
+      className="min-w-0 rounded-xl border border-line bg-canvas p-4 sm:p-5 lg:sticky lg:top-[calc(4.75rem+env(safe-area-inset-top))] lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto"
     >
       <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 id="input-heading" className="text-xl font-medium leading-7">
@@ -134,7 +134,7 @@ export default function LyricsInput({
             <textarea
               id="lyrics-textarea"
               name="lyrics"
-              rows={10}
+              rows={12}
               value={lyrics}
               onChange={(event) => onLyricsChange(event.target.value)}
               aria-required="true"
@@ -142,7 +142,7 @@ export default function LyricsInput({
               aria-describedby={
                 validationError ? "lyrics-validation-error" : undefined
               }
-              className={`${FIELD_CLASS} h-auto min-h-52 resize-y py-3 leading-7`}
+              className={`${FIELD_CLASS} h-auto min-h-[20rem] resize-y py-3 leading-7 lg:min-h-[22rem]`}
             />
           </label>
 

@@ -121,40 +121,58 @@ export default function SavedLyricsView({
     <TranslationProvider key={document.id} document={document}>
       <article
         data-saved-lyrics-view
-        className="mx-auto w-full max-w-3xl pb-[calc(4rem+env(safe-area-inset-bottom))] pt-2 sm:pt-5"
+        className="mx-auto w-full max-w-4xl pb-[calc(4rem+env(safe-area-inset-bottom))] pt-2 sm:pt-5 xl:max-w-[56rem]"
       >
       <div ref={captureRef} className="bg-white">
-        <header className="flex flex-col gap-5 border-b border-line pb-6 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <h1 className="font-japanese break-words text-3xl font-bold uppercase leading-[1.2] tracking-[-0.02em] sm:text-4xl">
-              {document.title || "未命名歌曲"}
-            </h1>
-            {byline && (
-              <p className="font-japanese mt-2 break-words text-sm leading-6 text-muted">
-                {byline}
-              </p>
-            )}
-          </div>
-
-          <div
-            data-export-ignore="true"
-            className="flex shrink-0 flex-wrap items-center gap-2"
-          >
-            <TranslationControls compact engineFirst />
-            <button
-              type="button"
-              onClick={onEdit}
-              className="font-sans h-10 rounded-full border border-line px-4 text-sm font-medium text-ink transition hover:bg-surface"
-            >
-              修改歌词
-            </button>
+        <header className="border-b border-line pb-6">
+          <div className="mb-4">
             <Link
               href="/library"
               prefetch={false}
-              className="flex h-10 items-center rounded-full bg-brand px-5 text-sm font-medium text-white transition hover:bg-brand-hover"
+              data-export-ignore="true"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition hover:text-ink"
             >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                className="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M10 3 5 8l5 5" />
+              </svg>
               返回歌词库
             </Link>
+          </div>
+
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="font-japanese break-words text-3xl font-bold uppercase leading-[1.2] tracking-[-0.02em] sm:text-4xl">
+                {document.title || "未命名歌曲"}
+              </h1>
+              {byline && (
+                <p className="font-japanese mt-2 break-words text-sm leading-6 text-muted">
+                  {byline}
+                </p>
+              )}
+            </div>
+
+            <div
+              data-export-ignore="true"
+              className="flex shrink-0 flex-wrap items-center gap-2"
+            >
+              <TranslationControls compact engineFirst />
+              <button
+                type="button"
+                onClick={onEdit}
+                className="font-sans h-10 rounded-full bg-brand px-5 text-sm font-medium text-white transition hover:bg-brand-hover"
+              >
+                修改歌词
+              </button>
+            </div>
           </div>
         </header>
 
