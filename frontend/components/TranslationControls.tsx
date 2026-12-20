@@ -21,6 +21,7 @@ function TranslateIcon() {
 }
 
 const ENGINE_LABELS = {
+  ai: "AI 翻译",
   online: "微软翻译",
   dictionary: "离线释义",
   mixed: "微软 + 离线补全",

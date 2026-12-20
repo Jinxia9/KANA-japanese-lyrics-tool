@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
-def kanaVersionCode = (findProperty("kanaVersionCode") ?: "6").toString().toInteger()
-def kanaVersionName = (findProperty("kanaVersionName") ?: "1.1.4").toString()
+def kanaVersionCode = (findProperty("kanaVersionCode") ?: "7").toString().toInteger()
+def kanaVersionName = (findProperty("kanaVersionName") ?: "1.2.0").toString()
 
 android {
     namespace = "com.kana.furigana"

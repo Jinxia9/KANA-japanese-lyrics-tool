@@ -1,3 +1,9 @@
+import {
+  isAiConfigured,
+  loadAiSettings,
+  translateLinesWithAi,
+  type AiApiSettings,
+} from "@/lib/aiApi";
 import { translateLinesOffline } from "@/lib/offlineTranslation";
 import type { LyricsDocument, LyricsLine } from "@/lib/types";
 
@@ -9,16 +15,20 @@ const MICROSOFT_TRANSLATE_ENDPOINT =
   "https://edge.microsoft.com/translate/translatetext";
 const ONLINE_BATCH_SIZE = 40;
 const ONLINE_BATCH_CHARACTERS = 8000;
-const CACHE_PREFIX = "kana:microsoft-translation:v1:";
+const CACHE_PREFIX = "kana:translation:v2:";
 
 export type TranslationEngine =
+  | "ai"
   | "online"
   | "dictionary"
   | "mixed"
   | "cache";
 
+export type TranslationCacheScope = "standard" | `ai:${string}`;
+
 export type TranslationResult = {
   engine: TranslationEngine;
+  cacheScope: TranslationCacheScope;
   translations: Record<string, string>;
 };
 
@@ -30,16 +40,29 @@ function hashText(text: string): string {
   }
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
-function cacheKey(text: string): string {
-  return `${CACHE_PREFIX}${text.length}:${hashText(text)}`;
+
+function getAiCacheScope(settings: AiApiSettings): TranslationCacheScope {
+  return `ai:${hashText(
+    `${settings.baseUrl.trim().toLowerCase()}|${settings.model.trim().toLowerCase()}`,
+  )}` as TranslationCacheScope;
 }
 
-export function getCachedTranslation(text: string): string {
+function cacheKey(
+  text: string,
+  scope: TranslationCacheScope,
+): string {
+  return `${CACHE_PREFIX}${scope}:${text.length}:${hashText(text)}`;
+}
+
+export function getCachedTranslation(
+  text: string,
+  scope: TranslationCacheScope = "standard",
+): string {
   if (typeof window === "undefined" || !text.trim()) {
     return "";
   }
   try {
-    return window.localStorage.getItem(cacheKey(text)) ?? "";
+    return window.localStorage.getItem(cacheKey(text, scope)) ?? "";
   } catch {
     return "";
   }
@@ -47,6 +70,7 @@ export function getCachedTranslation(text: string): string {
 
 export function saveTranslationCache(
   translations: Record<string, string>,
+  scope: TranslationCacheScope = "standard",
 ): void {
   if (typeof window === "undefined") {
     return;
@@ -54,7 +78,10 @@ export function saveTranslationCache(
   try {
     for (const [text, translation] of Object.entries(translations)) {
       if (translation.trim()) {
-        window.localStorage.setItem(cacheKey(text), translation);
+        window.localStorage.setItem(
+          cacheKey(text, scope),
+          translation,
+        );
       }
     }
   } catch {
@@ -242,12 +269,20 @@ export async function translateDocumentHybrid(
   const translatableLines = document.lines.filter(
     (line) => !line.is_blank && line.original_text.trim(),
   );
+  const aiSettings = loadAiSettings();
+  const preferAi = isAiConfigured("translation", aiSettings);
+  const preferredScope: TranslationCacheScope = preferAi
+    ? getAiCacheScope(aiSettings)
+    : "standard";
   const translations: Record<string, string> = {};
   const missingLines: LyricsLine[] = [];
   let cachedCount = 0;
 
   for (const line of translatableLines) {
-    const cached = getCachedTranslation(line.original_text);
+    const cached = getCachedTranslation(
+      line.original_text,
+      preferredScope,
+    );
     if (cached) {
       translations[line.original_text] = cached;
       cachedCount += 1;
@@ -257,23 +292,61 @@ export async function translateDocumentHybrid(
   }
 
   if (missingLines.length === 0) {
-    return { engine: "cache", translations };
+    return {
+      engine: "cache",
+      cacheScope: preferredScope,
+      translations,
+    };
   }
 
-  let onlineCount = 0;
-  try {
-    const online = await translateOnline(
-      missingLines.map((line) => line.original_text),
-    );
-    for (const [text, translation] of Object.entries(online)) {
-      translations[text] = translation;
-      onlineCount += 1;
+  let aiCount = 0;
+  if (preferAi) {
+    try {
+      const ai = await translateLinesWithAi(
+        missingLines.map((line) => line.original_text),
+        aiSettings,
+      );
+      for (const [text, translation] of Object.entries(ai)) {
+        translations[text] = translation;
+        aiCount += 1;
+      }
+    } catch {
+      // Fall through to cached Microsoft results and online fallback.
     }
-  } catch {
-    // Fall through to the offline dictionary.
   }
 
-  const unresolvedLines = missingLines.filter(
+  if (preferAi && aiCount === 0) {
+    for (const line of missingLines) {
+      const cached = getCachedTranslation(
+        line.original_text,
+        "standard",
+      );
+      if (cached) {
+        translations[line.original_text] = cached;
+        cachedCount += 1;
+      }
+    }
+  }
+
+  const afterAi = missingLines.filter(
+    (line) => !translations[line.original_text],
+  );
+  let onlineCount = 0;
+  if (afterAi.length > 0) {
+    try {
+      const online = await translateOnline(
+        afterAi.map((line) => line.original_text),
+      );
+      for (const [text, translation] of Object.entries(online)) {
+        translations[text] = translation;
+        onlineCount += 1;
+      }
+    } catch {
+      // Fall through to the offline dictionary.
+    }
+  }
+
+  const unresolvedLines = afterAi.filter(
     (line) => !translations[line.original_text],
   );
   let dictionaryCount = 0;
@@ -283,20 +356,35 @@ export async function translateDocumentHybrid(
       dictionaryCount = Object.keys(dictionary).length;
       Object.assign(translations, dictionary);
     } catch (error) {
-      if (onlineCount === 0 && cachedCount === 0) {
+      if (aiCount === 0 && onlineCount === 0 && cachedCount === 0) {
         throw error;
       }
     }
   }
 
-  const hasAdditionalSources = cachedCount + dictionaryCount > 0;
+  const hasAiAndOther =
+    aiCount > 0 && (onlineCount > 0 || dictionaryCount > 0);
+  const hasOtherAndFallback =
+    aiCount === 0 &&
+    (hasAiAndOther ||
+      cachedCount > 0 ||
+      dictionaryCount > 0);
+  const onlyCached =
+    aiCount === 0 &&
+    onlineCount === 0 &&
+    dictionaryCount === 0 &&
+    cachedCount > 0;
   return {
-    engine:
-      onlineCount > 0 && !hasAdditionalSources
-        ? "online"
-        : onlineCount === 0 && cachedCount === 0
-          ? "dictionary"
-          : "mixed",
+    engine: onlyCached
+      ? "cache"
+      : aiCount > 0 && !hasAiAndOther
+        ? "ai"
+        : onlineCount > 0 && !hasOtherAndFallback
+          ? "online"
+          : dictionaryCount > 0 && cachedCount === 0
+            ? "dictionary"
+            : "mixed",
+    cacheScope: aiCount > 0 ? preferredScope : "standard",
     translations,
   };
 }

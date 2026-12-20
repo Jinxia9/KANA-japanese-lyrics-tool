@@ -205,6 +205,23 @@ NEXT_TELEMETRY_DISABLED=1
 - 翻译结果会缓存在当前设备。
 - 该免费接口可能发生限流或服务调整；长期公开使用建议换成 Azure 官方翻译服务。
 
+### OpenAI 兼容 AI API
+
+设置侧边栏支持配置兼容 `/chat/completions` 的 AI 服务，用于：
+
+- 根据完整歌词行校正假名读音。
+- 优先进行整句中文翻译。
+- 保持人工确认读音优先，AI 不会覆盖已确认片段。
+- AI 未配置、请求失败或返回格式异常时，自动回退离线读音、微软翻译和离线词典。
+
+需要填写：
+
+- API 地址，例如 `https://api.deepseek.com/v1`
+- 模型名称，例如 `deepseek-chat`
+- API Key
+
+API Key 只保存在当前浏览器或设备的本地存储中，不会写入仓库或 GitHub。
+
 ### 可选 Cloudflare Worker
 
 ```powershell

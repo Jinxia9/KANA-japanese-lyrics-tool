@@ -87,7 +87,7 @@ export function TranslationProvider({
           });
           return;
         }
-        saveTranslationCache(result.translations);
+        saveTranslationCache(result.translations, result.cacheScope);
         setState({
           phase: "success",
           engine: result.engine,

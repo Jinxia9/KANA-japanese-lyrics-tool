@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import AiApiSettingsPanel from "@/components/AiApiSettingsPanel";
 import { useAppUpdate } from "@/components/AppUpdateProvider";
 import { useDisplaySettings } from "@/components/DisplaySettingsProvider";
 
@@ -341,9 +342,11 @@ export default function WorkbenchSettings() {
                 在注音结果或歌词一览中点击“翻译歌词”。结果会缓存，也可以通过上方开关隐藏或重新显示。
               </p>
               <p className="mt-2 text-[10px] leading-4 text-muted">
-                微软翻译在线优先；请求失败时自动使用离线词典。歌词行会发送到微软翻译服务。
+                配置 AI API 后会优先使用 AI 翻译；否则使用微软翻译。外部服务失败时自动回退离线词典。
               </p>
             </div>
+
+            <AiApiSettingsPanel />
 
             <UpdatePanel />
 

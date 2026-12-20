@@ -1,3 +1,4 @@
+import AiReadingCorrectionButton from "@/components/AiReadingCorrectionButton";
 import LyricsLineItem from "@/components/LyricsLineItem";
 import TranslationControls from "@/components/TranslationControls";
 import { TranslationProvider } from "@/components/TranslationProvider";
@@ -195,6 +196,10 @@ function SuccessState({
           <span className="rounded-full bg-canvas px-2.5 py-1">
             原文保留
           </span>
+          <AiReadingCorrectionButton
+            document={document}
+            onReadingApply={onReadingApply}
+          />
           <TranslationControls compact />
         </div>
       </div>
